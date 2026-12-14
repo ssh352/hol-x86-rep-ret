@@ -1,0 +1,23 @@
+|- forall s s'.
+       x86_rep s s' <=>
+       (if bytes_loaded s (read RIP s) [word 243; word 195]
+        then (RIP := word_add (read RIP s) (word 2) ,, x86_execute RET) s s'
+        else x86 s s')
+|- forall s.
+       bytes_loaded s (read RIP s) [word 243; word 195]
+       ==> (forall s'.
+                x86_rep s s' <=>
+                (RIP := word_add (read RIP s) (word 2) ,, x86_execute RET) s
+                s')
+|- forall s pc b tail.
+       bytes_loaded s pc (CONS b tail) /\ ~(b = word 243)
+       ==> read RIP s = pc
+       ==> (forall s'. x86_rep s s' <=> x86 s s')
+|- forall s pc.
+       bytes_loaded s (word pc) [word 195] /\ read RIP s = word pc
+       ==> (forall s'.
+                x86 s s' <=> (RIP := word (pc + 1) ,, x86_execute RET) s s')
+|- forall s pc.
+       bytes_loaded s (word pc) [word 243; word 195] /\ read RIP s = word pc
+       ==> (forall s'. x86_rep s s' <=> x86 (write RIP (word (pc + 1)) s) s')
+REP_RET_DONE
